@@ -235,6 +235,8 @@ def _validate_optional(
 
         # Type is defined as a dict
         elif isinstance(schema_value, dict):
+            if not isinstance(actual_value, dict):
+                raise_error(get_clean_key(key), "expected a dict", current_context)
             _validate(
                 actual_value,
                 schema_value,
@@ -305,6 +307,8 @@ def _validate_list(
     elif isinstance(schema_values[0], dict):
         for index, actual_value in enumerate(actual_values):
             new_context = f"{current_context}[{index}]"
+            if not isinstance(actual_value, dict):
+                raise_error(get_clean_key(key), "expected a dict", new_context)
             for schema in schema_values:
                 _validate(
                     actual_value,
@@ -317,6 +321,8 @@ def _validate_list(
     elif isinstance(schema_values[0], list):
         for index, actual_value in enumerate(actual_values):
             new_context = f"{current_context}[{index}]"
+            if not isinstance(actual_value, list):
+                raise_error(get_clean_key(key), "expected a list", new_context)
             _validate_list(
                 key,
                 schema_values[0],
