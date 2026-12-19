@@ -156,9 +156,21 @@ def _validate_type(
     actual_value: Any,
     current_context: str,
 ):
+    if isinstance(schema_value, dict):
+        if not isinstance(actual_value, dict):
+            raise_error(get_clean_key(key), "expected a dict", current_context)
+        _validate(actual_value, schema_value, current_context)
+        return
+
+    if isinstance(schema_value, list):
+        if not isinstance(actual_value, list):
+            raise_error(get_clean_key(key), "expected a list", current_context)
+        _validate_list(key, schema_value, actual_value, current_context)
+        return
+
     if not isinstance(schema_value, str):
         return
-    
+
     schema_type = (schema_value
                    .removeprefix(SYMBOL_TYPE_START)
                    .removesuffix(SYMBOL_TYPE_END))
